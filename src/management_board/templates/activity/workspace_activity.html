@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workspace activity</title>
+</head>
+<body>
+    <main>
+        <h1>Workspace activity</h1>
+        {% for entry in entries %}
+            <article>
+                <p>
+                    <strong>{{ entry.actor.name }}</strong>
+                    {{ entry.detail }}
+                    <time>{{ entry.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</time>
+                </p>
+            </article>
+        {% else %}
+            <p>No activity recorded yet.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

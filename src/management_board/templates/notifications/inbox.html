@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notifications</title>
+</head>
+<body>
+    <main>
+        <h1>Notifications</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+        <form method="post" action="{{ url_for('notifications.mark_read') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% for notification in notifications %}
+                <article>
+                    <label>
+                        <input type="checkbox" name="notification_ids" value="{{ notification.id }}">
+                        {{ notification.message }}
+                    </label>
+                    <time>{{ notification.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</time>
+                    {% if notification.read_at %}<span>Read</span>{% else %}<strong>Unread</strong>{% endif %}
+                </article>
+            {% else %}
+                <p>No notifications.</p>
+            {% endfor %}
+            <button type="submit">Mark selected as read</button>
+        </form>
+    </main>
+</body>
+</html>
