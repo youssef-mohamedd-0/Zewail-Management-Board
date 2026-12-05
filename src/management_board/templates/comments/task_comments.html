@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comments - {{ task.title }}</title>
+</head>
+<body>
+    <main>
+        <h1>Comments for: {{ task.title }}</h1>
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+
+        <section aria-labelledby="discussion-heading">
+            <h2 id="discussion-heading">Discussion</h2>
+            {% for comment in comments %}
+                <article>
+                    <p>
+                        <strong>{{ comment.author.name }}</strong>
+                        <time datetime="{{ comment.created_at.isoformat() }}">
+                            {{ comment.created_at.strftime("%Y-%m-%d %H:%M UTC") }}
+                        </time>
+                        {% if comment.updated_at %}<span>(edited)</span>{% endif %}
+                    </p>
+                    <p>{{ comment.body }}</p>
+
+                    {% if comment.author_id == demo_user.id %}
+                        <form method="post"
+                              action="{{ url_for('comments.edit_comment', comment_id=comment.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label for="edit-{{ comment.id }}">Edit your comment</label>
+                            <textarea id="edit-{{ comment.id }}"
+                                      name="body"
+                                      maxlength="4000"
+                                      required>{{ comment.body }}</textarea>
+                            <button type="submit">Save edit</button>
+                        </form>
+                        <form method="post"
+                              action="{{ url_for('comments.delete_comment', comment_id=comment.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Delete</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>No comments yet.</p>
+            {% endfor %}
+        </section>
+
+        <section aria-labelledby="add-comment-heading">
+            <h2 id="add-comment-heading">Add a comment</h2>
+            <form method="post"
+                  action="{{ url_for('comments.task_comments', task_id=task.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="new-comment">Your comment</label>
+                <textarea id="new-comment"
+                          name="body"
+                          maxlength="4000"
+                          required></textarea>
+                <button type="submit">Post comment</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
