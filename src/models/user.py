@@ -13,4 +13,4 @@ class User(db.Model):
 
     @staticmethod
     def find_by_email(email):
-        return User.query.filter_by(email=email.strip().lower()).first()
+        return User.query.filter_by(email=(email or "").strip().lower()).first()

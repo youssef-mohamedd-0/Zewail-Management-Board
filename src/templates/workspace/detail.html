@@ -14,11 +14,36 @@
 </div>
 
 <h2 class="h5">Members</h2>
+
+{% if membership.is_leader() %}
+<form method="post"
+      action="{{ url_for('workspace.add_member', workspace_id=workspace.id) }}"
+      class="row g-2 mb-3">
+  {{ add_form.hidden_tag() }}
+  <div class="col-auto">
+    {{ add_form.email(class="form-control", placeholder="Member email", type="email") }}
+  </div>
+  <div class="col-auto">
+    {{ add_form.submit(class="btn btn-primary") }}
+  </div>
+</form>
+{% endif %}
+
 <ul class="list-group">
   {% for m in workspace.members %}
-  <li class="list-group-item d-flex justify-content-between">
-    {{ m.user.name }}
-    <span class="badge bg-info text-dark">{{ m.role }}</span>
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <span>{{ m.user.name }} <small class="text-muted">({{ m.user.email }})</small></span>
+    <span>
+      <span class="badge bg-info text-dark">{{ m.role }}</span>
+      {% if membership.is_leader() and m.user_id != workspace.owner_id %}
+      <form method="post" class="d-inline"
+            action="{{ url_for('workspace.remove_member', workspace_id=workspace.id, user_id=m.user_id) }}"
+            onsubmit="return confirm('Remove {{ m.user.name }} from this workspace?');">
+        {{ remove_form.hidden_tag() }}
+        <button class="btn btn-outline-danger btn-sm ms-2">Remove</button>
+      </form>
+      {% endif %}
+    </span>
   </li>
   {% endfor %}
 </ul>

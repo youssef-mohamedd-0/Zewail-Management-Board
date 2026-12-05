@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, g, abort
 from extensions import db
 from auth_stub import get_current_user
-from forms import WorkspaceForm, EmptyForm
-from models import Workspace
+from forms import WorkspaceForm, EmptyForm, AddMemberForm
+from models import Workspace, User, WorkspaceMember
 from .permissions import require_member, require_leader
 
 bp = Blueprint("workspace", __name__, url_prefix="/workspaces")
@@ -40,6 +40,8 @@ def view_workspace(workspace_id):
         "workspace/detail.html",
         workspace=g.workspace,
         membership=g.membership,
+        add_form=AddMemberForm(),
+        remove_form=EmptyForm(),
     )
 
 
@@ -68,3 +70,55 @@ def delete_workspace(workspace_id):
         flash("Workspace deleted.", "success")
         return redirect(url_for("workspace.list_workspaces"))
     return render_template("workspace/confirm_delete.html", workspace=ws, form=form)
+
+
+# ---------------------------------------------------------------
+# FR-06: Invite and remove members
+# ---------------------------------------------------------------
+@bp.route("/<int:workspace_id>/members/add", methods=["POST"])
+@require_leader
+def add_member(workspace_id):
+    ws = g.workspace
+    form = AddMemberForm()
+
+    if not form.validate_on_submit():
+        flash("Please enter the member's email address.", "danger")
+        return redirect(url_for("workspace.view_workspace", workspace_id=ws.id))
+
+    target = User.find_by_email(form.email.data)
+    if target is None:
+        flash("No registered user with this email.", "danger")
+    elif ws.get_member(target.id) is not None:
+        flash(f"{target.name} is already a member of this workspace.", "warning")
+    else:
+        ws.members.append(
+            WorkspaceMember(user_id=target.id, role=WorkspaceMember.MEMBER)
+        )
+        db.session.commit()
+        flash(f"{target.name} was added to the workspace.", "success")
+
+    return redirect(url_for("workspace.view_workspace", workspace_id=ws.id))
+
+
+@bp.route("/<int:workspace_id>/members/<int:user_id>/remove", methods=["POST"])
+@require_leader
+def remove_member(workspace_id, user_id):
+    ws = g.workspace
+    form = EmptyForm()
+
+    if not form.validate_on_submit():
+        abort(400)
+
+    target = ws.get_member(user_id)
+    if target is None:
+        flash("Member not found in this workspace.", "danger")
+    elif user_id == ws.owner_id:
+        flash("The workspace owner cannot be removed.", "danger")
+    else:
+        db.session.delete(target)
+        db.session.commit()
+        flash("Member removed.", "success")
+        if user_id == g.user.id:
+            return redirect(url_for("workspace.list_workspaces"))
+
+    return redirect(url_for("workspace.view_workspace", workspace_id=ws.id))
