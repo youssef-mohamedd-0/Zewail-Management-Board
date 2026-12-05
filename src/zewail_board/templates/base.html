@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Zewail Management Board{% endblock %}</title>
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('auth.login') }}">Login</a> |
+        <a href="{{ url_for('auth.register') }}">Register</a> |
+        <a href="{{ url_for('profile.view_profile') }}">Profile</a>
+        {% if session.get('user_role') in ['Administrator', 'Team Leader'] %}
+            | <a href="{{ url_for('profile.list_users') }}">Users</a>
+        {% endif %}
+        {% if session.get('user_id') %}
+            | <a href="{{ url_for('auth.logout') }}">Logout</a>
+        {% endif %}
+    </nav>
+    <hr>
+
+    {% for msg in get_flashed_messages() %}
+        <p><strong>{{ msg }}</strong></p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+</body>
+</html>
