@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ workspace.name }}</h1>
+    <p class="text-muted mb-0">{{ workspace.description or "No description" }}</p>
+  </div>
+  {% if membership.is_leader() %}
+  <div>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('workspace.edit_workspace', workspace_id=workspace.id) }}">Edit</a>
+    <a class="btn btn-outline-danger btn-sm" href="{{ url_for('workspace.delete_workspace', workspace_id=workspace.id) }}">Delete</a>
+  </div>
+  {% endif %}
+</div>
+
+<h2 class="h5">Members</h2>
+<ul class="list-group">
+  {% for m in workspace.members %}
+  <li class="list-group-item d-flex justify-content-between">
+    {{ m.user.name }}
+    <span class="badge bg-info text-dark">{{ m.role }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

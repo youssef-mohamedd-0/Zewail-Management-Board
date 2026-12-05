@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">My workspaces</h1>
+  <a class="btn btn-primary" href="{{ url_for('workspace.create_workspace') }}">+ New Workspace</a>
+</div>
+
+{% if workspaces %}
+<div class="row g-3">
+  {% for ws in workspaces %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">{{ ws.name }}</h2>
+        <p class="text-muted small">{{ ws.description or "No description" }}</p>
+        <span class="badge bg-secondary">{{ ws.members|length }} members</span>
+        <span class="badge bg-info text-dark">{{ ws.get_member(user.id).role }}</span>
+      </div>
+      <div class="card-footer bg-white">
+        <a href="{{ url_for('workspace.view_workspace', workspace_id=ws.id) }}">Open</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="text-muted">You are not in any workspace yet. Create one to get started.</p>
+{% endif %}
+{% endblock %}
