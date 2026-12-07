@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ board.name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ board.name }}</h1>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-3">
+    <input class="form-control" name="q" placeholder="Search tasks" value="{{ filters.q }}">
+  </div>
+  <div class="col-6 col-md-2">
+    <select class="form-select" name="column_id">
+      <option value="">Any stage</option>
+      {% for c in board.columns %}
+        <option value="{{ c.id }}" {{ 'selected' if filters.column_id == c.id }}>{{ c.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <select class="form-select" name="priority">
+      <option value="">Any priority</option>
+      {% for p in priorities %}
+        <option {{ 'selected' if filters.priority == p }}>{{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <select class="form-select" name="due">
+      <option value="">Any due date</option>
+      {% for value, text in [('overdue','Overdue'),('today','Due today'),('week','Next 7 days'),('none','No due date')] %}
+        <option value="{{ value }}" {{ 'selected' if filters.due == value }}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-3 d-flex gap-2">
+    <input class="form-control" name="label" placeholder="Label" value="{{ filters.label }}">
+    <button class="btn btn-primary">Filter</button>
+    {% if filtered %}<a class="btn btn-outline-secondary" href="{{ url_for('tasks.show_board', board_id=board.id) }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+{% if can_edit %}
+<button class="btn btn-outline-primary mb-3" data-bs-toggle="collapse" data-bs-target="#addTask">Add task</button>
+<div class="collapse mb-3" id="addTask">
+  <form method="post" action="{{ url_for('tasks.create_task') }}" class="card card-body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-2">
+      <div class="col-md-4"><input class="form-control" name="title" placeholder="Title" required maxlength="150"></div>
+      <div class="col-md-2">
+        <select class="form-select" name="column_id">
+          {% for c in board.columns %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select" name="priority">
+          {% for p in priorities %}<option {{ 'selected' if p == 'Medium' }}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><input type="date" class="form-control" name="due_date"></div>
+      <div class="col-md-2"><input class="form-control" name="labels" placeholder="Labels, comma separated"></div>
+      <div class="col-12"><textarea class="form-control" name="description" rows="2" placeholder="Description"></textarea></div>
+      {% if is_leader %}
+      <div class="col-12">
+        <label class="form-label small mb-1">Assign to</label>
+        <select class="form-select" name="assignees" multiple>
+          {% for m in members %}<option value="{{ m.user_id }}">{{ m.user.name }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="col-12"><button class="btn btn-primary">Create task</button></div>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  {% for c in board.columns %}
+  <div class="col-12 col-md-4">
+    <div class="kanban-col p-2">
+      <h2 class="h6 px-1 pt-1">{{ c.title }} <span class="text-muted">({{ by_column[c.id]|length }})</span></h2>
+      {% for t in by_column[c.id] %}
+      <div class="card task-card mb-2 {{ 'overdue' if t.is_overdue }}">
+        <div class="card-body p-2">
+          <a class="fw-semibold text-decoration-none" href="{{ url_for('tasks.show_task', task_id=t.id) }}">{{ t.title }}</a>
+          <div class="small mt-1">
+            <span class="badge text-bg-{{ {'Low':'secondary','Medium':'info','High':'warning','Urgent':'danger'}[t.priority] }}">{{ t.priority }}</span>
+            {% if t.due_date %}
+              <span class="{{ 'text-danger fw-semibold' if t.is_overdue else 'text-muted' }}">
+                {{ 'Overdue: ' if t.is_overdue }}{{ t.due_date.strftime('%d %b %Y') }}
+              </span>
+            {% endif %}
+          </div>
+          {% if t.labels %}
+          <div class="mt-1">{% for l in t.labels %}<span class="badge text-bg-light border">{{ l.name }}</span> {% endfor %}</div>
+          {% endif %}
+          {% if t.assignee_links %}
+          <div class="small text-muted mt-1">{{ t.assignee_links|map(attribute='user.name')|join(', ') }}</div>
+          {% endif %}
+          {% if can_edit %}
+          <form method="post" action="{{ url_for('tasks.move_task', task_id=t.id) }}" class="d-flex gap-1 mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select class="form-select form-select-sm" name="column_id" aria-label="Move to stage">
+              {% for opt in board.columns %}<option value="{{ opt.id }}" {{ 'selected' if opt.id == t.column_id }}>{{ opt.title }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-sm btn-outline-secondary">Move</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+        <p class="small text-muted px-1">{{ 'No tasks match the filters.' if filtered else 'No tasks yet.' }}</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
