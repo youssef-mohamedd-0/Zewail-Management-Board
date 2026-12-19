@@ -1,0 +1,144 @@
+{% extends "base.html" %} {% block content %}
+<nav class="mb-2">
+  <a href="{{ url_for('workspace.view_workspace', workspace_id=workspace.id) }}"
+    >&larr; {{ workspace.name }}</a
+  >
+</nav>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ board.name }}</h1>
+    <p class="text-muted mb-0">{{ board.description or "No description" }}</p>
+  </div>
+  {% if membership.is_leader() %}
+  <div>
+    <a
+      class="btn btn-outline-secondary btn-sm"
+      href="{{ url_for('board.edit_board', workspace_id=workspace.id, board_id=board.id) }}"
+      >Edit</a
+    >
+    <a
+      class="btn btn-outline-danger btn-sm"
+      href="{{ url_for('board.delete_board', workspace_id=workspace.id, board_id=board.id) }}"
+      >Delete</a
+    >
+  </div>
+  {% endif %}
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ search_q }}" placeholder="Search tasks"></div>
+  <div class="col-md-2"><select class="form-select" name="stage"><option value="">All stages</option>{% for stage in board.ordered_columns() %}<option value="{{ stage.id }}" {% if selected_stage==stage.id %}selected{% endif %}>{{ stage.title }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="priority"><option value="">All priorities</option>{% for p in ['Low','Medium','High','Urgent'] %}<option value="{{ p }}" {% if selected_priority==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input type="date" class="form-control" name="due_date" value="{{ selected_due_date }}" aria-label="Due date"></div>
+  <div class="col-md-2"><select class="form-select" name="due"><option value="">All due dates</option><option value="overdue" {% if selected_due=='overdue' %}selected{% endif %}>Overdue</option><option value="upcoming" {% if selected_due=='upcoming' %}selected{% endif %}>Upcoming</option></select></div>
+  <div class="col-md-2"><select class="form-select" name="label"><option value="">All labels</option>{% for label in labels %}<option value="{{ label.id }}" {% if selected_label==label.id %}selected{% endif %}>{{ label.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>
+</form>
+{% if membership.role != 'viewer' %}<a class="btn btn-primary btn-sm mb-3" href="{{ url_for('task.create_task',workspace_id=workspace.id,board_id=board.id) }}">+ Add task</a>{% endif %}
+<div class="d-flex gap-3 overflow-auto pb-3">
+  {% for col in board.ordered_columns() %}
+  <div class="card flex-shrink-0" style="width: 18rem">
+    <div class="card-header bg-white">
+      <strong>{{ col.title }}</strong>
+      <span class="badge bg-secondary ms-1">{{ col.task_count() }}</span>
+      {% if membership.is_leader() %}
+      <div class="mt-2 d-flex flex-wrap gap-1">
+        <form
+          method="post"
+          class="d-inline"
+          action="{{ url_for('board.move_column', workspace_id=workspace.id, board_id=board.id, column_id=col.id, direction='up') }}"
+        >
+          {{ empty_form.hidden_tag() }}
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            {%
+            if
+            loop.first
+            %}disabled{%
+            endif
+            %}
+            title="Move left"
+          >
+            &larr;
+          </button>
+        </form>
+        <form
+          method="post"
+          class="d-inline"
+          action="{{ url_for('board.move_column', workspace_id=workspace.id, board_id=board.id, column_id=col.id, direction='down') }}"
+        >
+          {{ empty_form.hidden_tag() }}
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            {%
+            if
+            loop.last
+            %}disabled{%
+            endif
+            %}
+            title="Move right"
+          >
+            &rarr;
+          </button>
+        </form>
+        <a
+          class="btn btn-outline-danger btn-sm"
+          href="{{ url_for('board.delete_column', workspace_id=workspace.id, board_id=board.id, column_id=col.id) }}"
+          >Delete</a
+        >
+      </div>
+      <form
+        method="post"
+        class="input-group input-group-sm mt-2"
+        action="{{ url_for('board.rename_column', workspace_id=workspace.id, board_id=board.id, column_id=col.id) }}"
+      >
+        {{ column_form.hidden_tag() }}
+        <input
+          class="form-control"
+          name="title"
+          value="{{ col.title }}"
+          maxlength="50"
+          required
+          aria-label="Rename stage"
+        />
+        <button class="btn btn-outline-primary">Rename</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="card-body">
+      {% for task in filtered_tasks.get(col.id, []) %}
+      <div class="border rounded p-2 mb-2 bg-white">
+        <a class="fw-semibold text-decoration-none" href="{{ url_for('task.detail',workspace_id=workspace.id,task_id=task.id) }}">{{ task.title }}</a>
+        <div class="small text-muted mt-1">{{ task.priority }}{% if task.due_date %} · Due {{ task.due_date }}{% endif %}</div>
+        {% if task.due_date and task.due_date < today %}<span class="badge bg-danger">Overdue</span>{% endif %}
+        {% if task.assignees %}<div class="small mt-1">Assigned: {{ task.assignees|map(attribute='name')|join(', ') }}</div>{% endif %}
+        {% if task.labels %}<div class="mt-1">{% for label in task.labels %}<span class="badge bg-light text-dark">{{ label.name }}</span>{% endfor %}</div>{% endif %}
+        <form method="post" action="{{ url_for('task.move',workspace_id=workspace.id,task_id=task.id) }}" class="mt-2">
+          {{ empty_form.hidden_tag() }}<div class="input-group input-group-sm"><select name="column_id" class="form-select">{% for target in board.ordered_columns() %}<option value="{{ target.id }}" {% if target.id==col.id %}selected{% endif %}>{{ target.title }}</option>{% endfor %}</select><button class="btn btn-outline-secondary">Move</button></div>
+        </form>
+      </div>
+      {% else %}<p class="text-muted small mb-0">No matching tasks.</p>{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if membership.is_leader() %}
+<form
+  method="post"
+  class="row g-2 mt-2"
+  action="{{ url_for('board.add_column', workspace_id=workspace.id, board_id=board.id) }}"
+>
+  {{ column_form.hidden_tag() }}
+  <div class="col-auto">
+    <input
+      class="form-control"
+      name="title"
+      maxlength="50"
+      placeholder="New stage name"
+      required
+    />
+  </div>
+  <div class="col-auto"><button class="btn btn-primary">Add stage</button></div>
+</form>
+{% endif %} {% endblock %}

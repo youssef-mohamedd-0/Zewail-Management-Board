@@ -1,0 +1,16 @@
+name: Tests and Docker build
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pytest-cov
+      - run: PYTHONPATH=src pytest -q --cov=src/controllers --cov=src/models --cov-report=term-missing
+      - name: Build Docker image
+        run: docker build -t zewail-management-board .

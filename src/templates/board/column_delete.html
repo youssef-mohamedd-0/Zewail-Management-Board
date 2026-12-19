@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card border-danger">
+  <div class="card-body">
+    <h1 class="h4 text-danger">Delete stage "{{ column.title }}"?</h1>
+    {% if column.task_count() %}
+    <p>This stage contains tasks ({{ column.task_count() }}). Choose where to move them before deleting it.</p>
+    {% else %}
+    <p>This stage is empty and will be removed.</p>
+    {% endif %}
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {% if column.task_count() %}
+      <div class="mb-3">
+        {{ form.destination.label(class="form-label") }}
+        {{ form.destination(class="form-select") }}
+      </div>
+      {% endif %}
+      <button class="btn btn-danger" type="submit">Delete stage</button>
+      <a class="btn btn-link" href="{{ url_for('board.view_board', workspace_id=workspace.id, board_id=board.id) }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

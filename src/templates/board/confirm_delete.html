@@ -1,0 +1,20 @@
+{% extends "base.html" %} {% block content %}
+<div class="card border-danger">
+  <div class="card-body">
+    <h1 class="h4 text-danger">Delete board "{{ board.name }}"?</h1>
+    <p>
+      This permanently deletes the board, its stages and its tasks. This cannot
+      be undone.
+    </p>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <button class="btn btn-danger" type="submit">Yes, delete it</button>
+      <a
+        class="btn btn-link"
+        href="{{ url_for('board.view_board', workspace_id=workspace.id, board_id=board.id) }}"
+        >Cancel</a
+      >
+    </form>
+  </div>
+</div>
+{% endblock %}

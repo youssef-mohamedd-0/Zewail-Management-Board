@@ -1,0 +1,115 @@
+{% extends "base.html" %} {% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ workspace.name }}</h1>
+    <p class="text-muted mb-0">
+      {{ workspace.description or "No description" }}
+    </p>
+  </div>
+  {% if membership.is_leader() %}
+  <div>
+    <a
+      class="btn btn-outline-secondary btn-sm"
+      href="{{ url_for('workspace.edit_workspace', workspace_id=workspace.id) }}"
+      >Edit</a
+    >
+    <a
+      class="btn btn-outline-danger btn-sm"
+      href="{{ url_for('workspace.delete_workspace', workspace_id=workspace.id) }}"
+      >Delete</a
+    >
+  </div>
+  {% endif %}
+</div>
+
+<h2 class="h5">Members</h2>
+
+{% if membership.is_leader() %}
+<form
+  method="post"
+  action="{{ url_for('workspace.add_member', workspace_id=workspace.id) }}"
+  class="row g-2 mb-3"
+>
+  {{ add_form.hidden_tag() }}
+  <div class="col-auto">
+    {{ add_form.email(class="form-control", placeholder="Member email",
+    type="email") }}
+  </div>
+  <div class="col-auto">{{ add_form.submit(class="btn btn-primary") }}</div>
+</form>
+{% endif %}
+
+<ul class="list-group">
+  {% for m in workspace.members %}
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <span
+      >{{ m.user.name }}
+      <small class="text-muted">({{ m.user.email }})</small></span
+    >
+    <span>
+      <span class="badge bg-info text-dark">{{ m.role }}</span>
+      {% if membership.is_leader() and m.user_id != workspace.owner_id %}
+      <form
+        method="post"
+        class="d-inline-flex ms-2"
+        action="{{ url_for('workspace.change_role', workspace_id=workspace.id, user_id=m.user_id) }}"
+      >
+        {{ role_form.hidden_tag() }}
+        <select
+          name="role"
+          class="form-select form-select-sm"
+          aria-label="Role for {{ m.user.name }}"
+        >
+          {% for value in ['leader', 'member', 'viewer'] %}
+          <option
+            value="{{ value }}"
+            {% if m.role == value %}selected{% endif %}
+          >
+            {{ value|capitalize }}
+          </option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-outline-primary btn-sm ms-1">Save</button>
+      </form>
+      <form
+        method="post"
+        class="d-inline"
+        action="{{ url_for('workspace.remove_member', workspace_id=workspace.id, user_id=m.user_id) }}"
+        onsubmit="return confirm('Remove {{ m.user.name }} from this workspace?');"
+      >
+        {{ remove_form.hidden_tag() }}
+        <button class="btn btn-outline-danger btn-sm ms-2">Remove</button>
+      </form>
+      {% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+  <h2 class="h5 mb-0">Boards</h2>
+  {% if membership.is_leader() %}
+  <a
+    class="btn btn-primary btn-sm"
+    href="{{ url_for('board.create_board', workspace_id=workspace.id) }}"
+    >+ New Board</a
+  >
+  {% endif %}
+</div>
+{% if workspace.boards %}
+<div class="list-group">
+  {% for b in workspace.boards %}
+  <a
+    class="list-group-item list-group-item-action"
+    href="{{ url_for('board.view_board', workspace_id=workspace.id, board_id=b.id) }}"
+  >
+    <strong>{{ b.name }}</strong>
+    <small class="text-muted d-block"
+      >{{ b.description or "No description" }}</small
+    >
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No boards yet.</p>
+{% endif %} {% endblock %}

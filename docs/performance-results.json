@@ -1,0 +1,18 @@
+{
+  "method": "Flask test client, in-memory SQLite, 100 tasks, 3 warmups; excludes network and SMTP",
+  "nfr01_target": "at least 95% of attempts within 2000ms",
+  "routes": {
+    "/workspaces/1/boards/1": {
+      "samples": 200,
+      "median_ms": 45.04,
+      "p95_ms": 48.01,
+      "within_2000ms": 200
+    },
+    "/workspaces/1": {
+      "samples": 200,
+      "median_ms": 2.34,
+      "p95_ms": 2.57,
+      "within_2000ms": 200
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card border-danger">
+  <div class="card-body">
+    <h1 class="h4 text-danger">Delete "{{ workspace.name }}"?</h1>
+    <p>This permanently deletes the workspace and its members list. This cannot be undone.</p>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <button class="btn btn-danger" type="submit">Yes, delete it</button>
+      <a class="btn btn-link" href="{{ url_for('workspace.view_workspace', workspace_id=workspace.id) }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

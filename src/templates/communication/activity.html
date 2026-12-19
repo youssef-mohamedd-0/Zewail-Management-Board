@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1 class="h3">{{ workspace.name }} activity</h1>{% for e in entries %}<div class="border-bottom py-2"><b>{{ e.actor.name }}</b> {{ e.detail }} <small class="text-muted">{{ e.created_at }}</small></div>{% else %}<p class="text-muted">No activity recorded.</p>{% endfor %}{% endblock %}
