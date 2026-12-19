@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ workspace.name }}</title>
+</head>
+<body>
+<main>
+    <h1>{{ workspace.name }}</h1>
+    <p><a href="{{ url_for('home') }}">Home</a> ·
+       <a href="{{ url_for('activity.workspace_activity', workspace_id=workspace.id) }}">Activity</a> ·
+       <a href="{{ url_for('notifications.inbox') }}">Notifications</a></p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    <h2>Members</h2>
+    <ul>
+    {% for member in workspace.memberships %}
+        <li>{{ member.user.name }} ({{ member.user.email }})
+            <form method="post" action="{{ url_for('workspace.remove_workspace_member', workspace_id=workspace.id, member_id=member.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Remove member</button>
+            </form>
+        </li>
+    {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('workspace.add_workspace_member', workspace_id=workspace.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Existing user email <input type="email" name="email" required></label>
+        <button type="submit">Add member</button>
+    </form>
+
+    {% for board in workspace.boards %}
+        <h2>{{ board.name }}</h2>
+        {% for stage in board.stages|sort(attribute='position') %}
+            <section>
+                <h3>{{ stage.name }}</h3>
+                <form method="post" action="{{ url_for('workspace.create_task', workspace_id=workspace.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="stage_id" value="{{ stage.id }}">
+                    <label>Title <input name="title" maxlength="200" required></label>
+                    <label>Due date (UTC) <input type="datetime-local" name="due_date"></label>
+                    <button type="submit">Create task</button>
+                </form>
+                {% for task in stage.tasks %}
+                    <article>
+                        <h4>{{ task.title }}</h4>
+                        <p><a href="{{ url_for('checklists.task_checklist', task_id=task.id) }}">Checklist</a> ·
+                           <a href="{{ url_for('comments.task_comments', task_id=task.id) }}">Comments</a></p>
+                        <p>Assignees: {% for user in task.assignees %}{{ user.name }}{% if not loop.last %}, {% endif %}{% else %}None{% endfor %}</p>
+                        <form method="post" action="{{ url_for('workspace.assign', task_id=task.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="user_id" required>
+                                {% for member in workspace.memberships %}<option value="{{ member.user_id }}">{{ member.user.name }}</option>{% endfor %}
+                            </select>
+                            <button type="submit">Assign</button>
+                        </form>
+                        <form method="post" action="{{ url_for('workspace.update_task', task_id=task.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label>Title <input name="title" maxlength="200" value="{{ task.title }}" required></label>
+                            <label>Stage
+                                <select name="stage_id">
+                                {% for target_board in workspace.boards %}
+                                    {% for target in target_board.stages %}
+                                        <option value="{{ target.id }}" {% if target.id == stage.id %}selected{% endif %}>{{ target_board.name }} / {{ target.name }}</option>
+                                    {% endfor %}
+                                {% endfor %}
+                                </select>
+                            </label>
+                            <label>Due date (UTC) <input type="datetime-local" name="due_date" value="{{ task.due_date.strftime('%Y-%m-%dT%H:%M') if task.due_date else '' }}"></label>
+                            <button type="submit">Save task</button>
+                        </form>
+                        <form method="post" action="{{ url_for('workspace.remove_task', task_id=task.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Delete task</button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endfor %}
+    {% endfor %}
+</main>
+</body>
+</html>

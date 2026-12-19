@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Zewail Management Board</title>
+</head>
+<body>
+    <h1>Zewail Management Board</h1>
+    <h2>Workspaces</h2>
+    <ul>
+        {% for membership in memberships %}
+            <li><a href="{{ url_for('workspace.overview', workspace_id=membership.workspace_id) }}">{{ membership.workspace.name }}</a></li>
+        {% else %}
+            <li>No workspaces yet. Run seed-demo to create demo data.</li>
+        {% endfor %}
+    </ul>
+    <p><a href="{{ url_for('notifications.inbox') }}">Notifications</a></p>
+</body>
+</html>

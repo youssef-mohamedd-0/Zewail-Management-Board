@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workspace activity</title>
+</head>
+<body>
+    <main>
+        <h1>Workspace activity</h1>
+        <p><a href="{{ url_for('workspace.overview', workspace_id=workspace_id) }}">Workspace</a></p>
+        {% for entry in entries %}
+            <article>
+                <p>
+                    <strong>{{ entry.actor.name }}</strong>
+                    <span>{{ entry.action }} · {{ entry.entity_type }} #{{ entry.entity_id }}</span>
+                    {{ entry.detail }}
+                    <time>{{ entry.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</time>
+                </p>
+            </article>
+        {% else %}
+            <p>No activity recorded yet.</p>
+        {% endfor %}
+        <nav>
+            {% if page > 1 %}<a href="{{ url_for('activity.workspace_activity', workspace_id=workspace_id, page=page-1) }}">Previous</a>{% endif %}
+            {% if has_next %}<a href="{{ url_for('activity.workspace_activity', workspace_id=workspace_id, page=page+1) }}">Next</a>{% endif %}
+        </nav>
+    </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.venv
+.git
+.pytest_cache
+__pycache__
+*.pyc
+*.db
+.coverage*
+coverage.xml
+test-results.xml
+.env

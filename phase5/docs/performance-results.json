@@ -1,0 +1,33 @@
+{
+  "measured_at_utc": "2026-12-19T17:40:46.405379+00:00",
+  "python": "3.13.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "method": "Flask test client, in-memory SQLite, 3 warmups per route; no network",
+  "routes": {
+    "/": {
+      "samples": 30,
+      "median_ms": 1.47,
+      "p95_ms": 4.04
+    },
+    "/workspaces/1": {
+      "samples": 30,
+      "median_ms": 4.53,
+      "p95_ms": 12.7
+    },
+    "/tasks/1/checklist": {
+      "samples": 30,
+      "median_ms": 2.61,
+      "p95_ms": 4.02
+    },
+    "/tasks/1/comments": {
+      "samples": 30,
+      "median_ms": 2.85,
+      "p95_ms": 3.92
+    },
+    "/notifications": {
+      "samples": 30,
+      "median_ms": 3.03,
+      "p95_ms": 8.62
+    }
+  }
+}
