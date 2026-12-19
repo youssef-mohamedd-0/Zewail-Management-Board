@@ -1,0 +1,4 @@
+id,name,email,password,role
+1,Ahmed Ali,ahmed@zewailcity.edu.eg,1234,Team Leader
+2,Sara Mohamed,sara@zewailcity.edu.eg,1234,Team Member
+3,Admin User,admin@zewailcity.edu.eg,2025,Administrator
