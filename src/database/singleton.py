@@ -2,7 +2,7 @@ import threading
 
 
 class DatabaseManagerSingleton:
-    # Holds one shared reference to the team's SQLAlchemy db from src/extensions.py.
+  
     _instance = None
     _lock = threading.Lock()
 
@@ -15,7 +15,7 @@ class DatabaseManagerSingleton:
         return cls._instance
 
     def set_db(self, db):
-        # Store the shared db object once during app setup.
+     
         self.db = db
 
     def get_session(self):
