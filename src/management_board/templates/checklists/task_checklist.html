@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checklist - {{ task.title }}</title>
+</head>
+<body>
+    <main>
+        <h1>Checklist for: {{ task.title }}</h1>
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+
+        <section aria-labelledby="items-heading">
+            <h2 id="items-heading">Checklist items</h2>
+            {% for item in items %}
+                <article>
+                    <form method="post"
+                          action="{{ url_for('checklists.toggle_checklist_item', item_id=item.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit">
+                            {% if item.is_completed %}Mark incomplete{% else %}Mark complete{% endif %}
+                        </button>
+                        <span>{{ "Completed" if item.is_completed else "Incomplete" }}</span>
+                    </form>
+
+                    <form method="post"
+                          action="{{ url_for('checklists.edit_checklist_item', item_id=item.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label for="item-{{ item.id }}">Edit item</label>
+                        <input id="item-{{ item.id }}"
+                               name="text"
+                               value="{{ item.text }}"
+                               maxlength="300"
+                               required>
+                        <button type="submit">Save</button>
+                    </form>
+                </article>
+            {% else %}
+                <p>No checklist items yet.</p>
+            {% endfor %}
+        </section>
+
+        <section aria-labelledby="add-heading">
+            <h2 id="add-heading">Add an item</h2>
+            <form method="post"
+                  action="{{ url_for('checklists.task_checklist', task_id=task.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="new-item">Item text</label>
+                <input id="new-item" name="text" maxlength="300" required>
+                <button type="submit">Add item</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
